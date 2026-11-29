@@ -22,6 +22,7 @@ Three parts:
 Main services: six built-in ones plus the admin's own (`config.custom_categories`), added with New category in the Add service sheet. Every page reads `CATS` and `CAT_KEYS`, so new ones appear everywhere automatically; don't hard-code the list. Renaming is not built yet.
 
 Discounts: optional GH₵ amount off the whole payment, on the walk-in page. It is split across the entries in proportion to their amounts; `list_price` keeps the full price and the entry's note records the discount. No database change.
+Forgotten walk-ins: admins see a Date row on the walk-in page (default today, max today) to enter a payment for an earlier day; the Pay button and toast name the day. Workers can only enter today (enforced in `add_sales`). It resets to today after paying.
 
 WhatsApp requests: after booking, the customer taps a button that opens WhatsApp with the request ready for the shop's number (from settings), and must tap send; websites cannot send it by themselves. The message holds a link (`#staff/<appointment id>`) that opens that appointment in the staff app, after the PIN if needed. Without a WhatsApp number in settings the button is not shown.
 

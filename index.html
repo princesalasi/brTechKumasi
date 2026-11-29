@@ -497,7 +497,7 @@ div.total b { font-size: 22px; color: var(--text); letter-spacing: -0.02em; font
       <div id="wkPayArea" hidden>
         <div class="chips" id="wkChosen"></div>
         <div class="lines" id="wkExtra"></div>
-        <div class="rows" id="wkDiscRow"><div class="rowf"><label for="wkDisc">Discount GH₵</label><input id="wkDisc" inputmode="decimal" autocomplete="off" placeholder="Optional"></div></div>
+        <div class="rows" id="wkDiscRow"><div class="rowf"><label for="wkDisc">Discount GH₵</label><input id="wkDisc" inputmode="decimal" autocomplete="off" placeholder="Optional"></div><div class="rowf" id="wkDateRow" hidden><label for="wkDate">Date</label><input id="wkDate" type="date"></div></div>
         <div class="mode" id="wkPaySwitch" role="radiogroup" aria-label="Paid with" data-mode="cash">
           <span class="thumb"></span>
           <button type="button" role="radio" data-mode="cash" aria-checked="true">Cash</button>
@@ -1336,6 +1336,9 @@ function renderWalkin(D) {
   const chosen = wk.ids.map(svcFromList);
   $("wkPayArea").hidden = !chosen.length && !wk.other;
   if ($("wkPayArea").hidden) $("wkDisc").value = "";
+  const wd = $("wkDate"); wd.max = today();
+  $("wkDateRow").hidden = !isAdmin();
+  if ($("wkPayArea").hidden || !isAdmin() || !wd.value || wd.value > wd.max) wd.value = today();
   $("wkChosen").replaceChildren(...chosen.map(x => h("button", { class: "chip", type: "button", "aria-label": "Remove " + x.name, onclick: () => { wk.ids = wk.ids.filter(id => id !== x.id); render(); } },
     h("i", { style: "background:var(--c-" + x.category + ")" }), x.name, h("span", { class: "cx", html: X_BTN }))));
   renderWalkinExtra(chosen);
@@ -1367,8 +1370,11 @@ function updateWalkinPay() {
   let tot = wk.ids.reduce((a, id) => a + cents(svcFromList(id).price || 0), 0), ok = true;
   inputs.forEach(i => { try { tot += cents(readMoney(i)); } catch (e) { ok = false; } });
   try { const disc = readDiscount($("wkDisc")); if (disc > tot) ok = false; tot -= disc; } catch (e) { ok = false; }
-  $("wkPay").textContent = "Pay" + (ok ? " · " + money(fromCents(tot)) : "");
+  const d = wkDay();
+  $("wkPay").textContent = "Pay" + (ok ? " · " + money(fromCents(tot)) : "") + (d !== today() ? " · " + relDay(d) : "");
 }
+// Day the walk-in is entered for: today, or an earlier day an admin chose
+function wkDay() { const v = $("wkDate").value; return isAdmin() && v && v <= today() ? v : today(); }
 async function walkinPay() {
   if (wk.busy) return;
   try {
@@ -1382,13 +1388,14 @@ async function walkinPay() {
     }
     let disc; try { disc = readDiscount($("wkDisc")); applyDiscount(items, disc); } catch (e) { nudge($("wkDisc")); throw e; }
     tot -= disc;
+    const day = wkDay();
     wk.busy = true; $("wkPay").disabled = true;
-    const r = await call("add_sales", { p_items: items, p_payment: $("wkPaySwitch").dataset.mode, p_date: today(), p_customer: "", p_phone: "", p_note: discountNote(disc), p_appointment_id: null });
+    const r = await call("add_sales", { p_items: items, p_payment: $("wkPaySwitch").dataset.mode, p_date: day, p_customer: "", p_phone: "", p_note: discountNote(disc), p_appointment_id: null });
     Object.assign(wk, { ids: [], other: false, amts: {}, o: null, extraKey: "" });
-    $("wkDisc").value = "";
+    $("wkDisc").value = ""; $("wkDate").value = today();
     setSwitch($("wkPaySwitch"), "cash");
     haptic(); await sync(); render();
-    toast("Paid · " + money(fromCents(tot)) + (items.length > 1 ? " · " + items.length + " services" : ""), 6000, "Undo", () => quickUndoMany("sale", r.ids));
+    toast("Paid · " + money(fromCents(tot)) + (items.length > 1 ? " · " + items.length + " services" : "") + (day !== today() ? " · for " + relDay(day) : ""), 6000, "Undo", () => quickUndoMany("sale", r.ids));
   } catch (e) { toast(e.message, 4500); }
   finally { wk.busy = false; $("wkPay").disabled = !online; }
 }
@@ -2705,6 +2712,7 @@ $("countType").append(seg({ line: "Line", bar: "Bars" }, countChart, v => {
 }));
 $("wkPay").onclick = walkinPay;
 $("wkDisc").addEventListener("input", updateWalkinPay);
+$("wkDate").addEventListener("change", updateWalkinPay);
 initSwitch($("modeSwitch"), setMode);
 initSwitch($("wkPaySwitch"), m => setSwitch($("wkPaySwitch"), m));
 document.querySelectorAll(".viewSwitch").forEach(sw => initSwitch(sw, m => { location.hash = m === "staff" ? "staff" : ""; }));
