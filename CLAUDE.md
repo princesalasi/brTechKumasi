@@ -23,6 +23,7 @@ Main services: six built-in ones plus the admin's own (`config.custom_categories
 
 Discounts: optional GH₵ amount off the whole payment, on the walk-in page. It is split across the entries in proportion to their amounts; `list_price` keeps the full price and the entry's note records the discount. No database change.
 Forgotten walk-ins: admins see a Date row on the walk-in page (default today, max today) to enter a payment for an earlier day; the Pay button and toast name the day. Workers can only enter today (enforced in `add_sales`). It resets to today after paying.
+Christmas season: from 1 to 27 December the customer page (`#book`) gets a festive hero and a falling layer (`xmasInit`, `xmasFall`). It switches off by itself on 28 December; Three ideas (`XMAS_LOOK`: 1 Starry night with fairy lights, santa hat and snow; 2 Gift wrap with ribbon, bow, gift tag and confetti; 3 Winter village with moon, hills, pines, cabin and snowflake crystals); `?xmas=1`, `2` or `3` previews a look, `?xmas=0` switches it off. Staff pages are never themed; reduced motion gets no snow and still stars.
 
 WhatsApp requests: after booking, the customer taps a button that opens WhatsApp with the request ready for the shop's number (from settings), and must tap send; websites cannot send it by themselves. The message holds a link (`#staff/<appointment id>`) that opens that appointment in the staff app, after the PIN if needed. Without a WhatsApp number in settings the button is not shown.
 

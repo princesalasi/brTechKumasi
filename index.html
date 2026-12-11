@@ -311,6 +311,54 @@ details.f[open] > summary { margin-bottom: 12px; }
 .hero .logo { margin-bottom: 10px; }
 .hero h1 { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; margin: 0; }
 .hero p { color: var(--text2); margin: 6px 0 0; font-size: 17px; }
+/* ---------- Christmas season on the customer page (1–27 December, see xmasInit). Three different ideas: ----------
+   1 Starry night: night sky, fairy lights, santa hat, snow.  2 Gift wrap: wrapping paper, satin ribbon and bow, gift tag, confetti.
+   3 Winter village: dusk sky, moon, snowy hills, pines and a lit cabin, snow lying on the card, snowflake crystals. */
+.hero.xmas { position: relative; overflow: hidden; isolation: isolate; margin-top: 4px; padding: 40px 16px 24px; border-radius: 26px; }
+.hero.xmas h1, .hero.xmas p, .hero.xmas .logo, .xgreet { position: relative; z-index: 2; }
+.xgreet { margin: 2px 0 8px; font: italic 600 19px/1.1 Georgia, "Times New Roman", serif; letter-spacing: .02em; }
+@keyframes xtw { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+#xsnow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; }
+/* 1 starry night */
+.hero.x1 { color: #fff; background: radial-gradient(120% 85% at 50% 0%, #8a2457 0%, #4a0d2c 55%, #26061a 100%); box-shadow: 0 18px 40px -22px rgba(120,20,70,.8); }
+.hero.x1 h1 { color: #fff; } .hero.x1 p { color: #f8d9e8; }
+.hero.x1 .logo { box-shadow: 0 0 0 3px rgba(243,207,138,.55), 0 0 34px 4px rgba(255,190,220,.35); }
+.hero.x1 .xgreet { color: #f3cf8a; text-shadow: 0 0 12px rgba(243,207,138,.45); }
+.xstar { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgba(255,255,255,.8); animation: xtw 3.2s ease-in-out infinite; }
+.xspark { position: absolute; width: 16px; height: 16px; color: #f3cf8a; filter: drop-shadow(0 0 5px rgba(243,207,138,.9)); animation: xtw 2.6s ease-in-out infinite; }
+.xspark svg { width: 100%; height: 100%; display: block; }
+.xlights { position: absolute; left: 0; right: 0; top: 0; height: 34px; pointer-events: none; }
+.xlights svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xbulb { position: absolute; width: 8px; height: 12px; margin-left: -4px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; animation: xglow 2.4s ease-in-out infinite; }
+.xbulb::before { content: ""; position: absolute; left: 2px; top: -3px; width: 4px; height: 4px; border-radius: 1px; background: #3a2a1a; }
+@keyframes xglow { 0%, 100% { opacity: .55; box-shadow: 0 0 3px 0 currentColor; } 50% { opacity: 1; box-shadow: 0 0 10px 3px currentColor; } }
+.xhat { position: absolute; width: 58px; height: 46px; left: calc(50% - 66px); top: 30px; transform: rotate(-24deg); z-index: 3; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+/* 2 gift wrap */
+.hero.x2 { padding-top: 34px; color: var(--text); border: 1px solid rgba(201,150,80,.35); box-shadow: 0 16px 36px -24px rgba(190,50,120,.6);
+  background: radial-gradient(circle at 11px 11px, rgba(212,162,76,.45) 1.6px, transparent 2.2px) 0 0 / 22px 22px,
+              radial-gradient(circle at 0 0, rgba(240,93,163,.18) 1.4px, transparent 2px) 0 0 / 22px 22px, linear-gradient(180deg, #fffafc, #fde7f1); }
+.hero.x2 .xgreet { color: #c8102e; font-size: 21px; }
+.xribbon { position: absolute; z-index: 1; background: linear-gradient(90deg, #a50d27, #e0243f 45%, #ff6b7f 52%, #c8102e 60%, #a50d27); box-shadow: 0 1px 4px rgba(120,0,20,.35); }
+.xribbon.v { left: 30px; top: 0; bottom: 0; width: 20px; }
+.xribbon.h { left: 0; right: 0; top: 0; height: 20px; background: linear-gradient(180deg, #a50d27, #e0243f 45%, #ff6b7f 52%, #c8102e 60%, #a50d27); }
+.xbow { position: absolute; z-index: 3; left: 6px; top: -10px; width: 68px; height: 52px; filter: drop-shadow(0 3px 4px rgba(120,0,20,.35)); animation: xbob 4s ease-in-out infinite; transform-origin: 50% 60%; }
+@keyframes xbob { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.xtag { position: absolute; z-index: 3; right: 14px; top: 26px; width: 78px; transform: rotate(9deg); transform-origin: 85% 0; animation: xswing 3.6s ease-in-out infinite; }
+@keyframes xswing { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(13deg); } }
+.xtag svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(0,0,0,.18)); }
+/* 3 winter village */
+.hero.x3 { color: #fff; padding: 46px 16px 110px; background: linear-gradient(180deg, #1c2550 0%, #3d3f7a 38%, #8a5f9e 68%, #e9a7c4 100%); box-shadow: 0 18px 40px -22px rgba(40,30,90,.8); }
+.hero.x3 h1 { color: #fff; text-shadow: 0 2px 10px rgba(20,10,60,.4); } .hero.x3 p { color: #fde9f3; }
+.hero.x3 .xgreet { color: #fff3c4; text-shadow: 0 0 14px rgba(255,236,170,.6); }
+.hero.x3 .logo { box-shadow: 0 0 0 3px rgba(255,255,255,.7), 0 0 30px 6px rgba(200,210,255,.35); }
+.xmoon { position: absolute; z-index: 0; right: 26px; top: 40px; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 10px -4px 0 0 #fff7da, -6px 4px 20px -4px rgba(255,244,200,.55); transform: rotate(-20deg); }
+.xland { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; width: 100%; height: 120px; display: block; }
+.xwin { animation: xflick 3s ease-in-out infinite; }
+@keyframes xflick { 0%, 100% { opacity: 1; } 45% { opacity: .82; } 55% { opacity: .95; } }
+.xcap { position: absolute; z-index: 3; left: 0; right: 0; top: -1px; width: 100%; height: 22px; display: block; }
+.xtwinkle { animation: xtw 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .xstar, .xspark, .xbulb, .xbow, .xtag, .xwin, .xtwinkle { animation: none; opacity: .9; } }
+
 .step { margin-top: 26px; transition: opacity 240ms; }
 .step.off { opacity: .4; pointer-events: none; }
 .step-h { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; margin: 0 4px 10px; display: flex; align-items: center; gap: 10px; }
@@ -2586,6 +2634,109 @@ function route() {
   if (session) startApp(); else showLogin();
 }
 window.addEventListener("hashchange", route);
+/* ================= Christmas season: customer page only, 1–27 December =================
+   Three different ideas (see the CSS): 1 Starry night, 2 Gift wrap, 3 Winter village.
+   XMAS_LOOK picks the one shown; ?xmas=1, 2 or 3 previews one, ?xmas=0 switches it off. */
+const XMAS_LOOK = 1;
+function xmasSeason() {
+  const q = new URLSearchParams(location.search).get("xmas");
+  if (q === "0") return 0; if (/^[123]$/.test(q || "")) return +q;
+  const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 27 ? XMAS_LOOK : 0;
+}
+const xrnd = (a, b) => a + Math.random() * (b - a);
+function xmasInit() {
+  const look = xmasSeason(); if (!look) return;
+  const hero = document.querySelector("#book .hero"); if (!hero) return;
+  hero.classList.add("xmas", "x" + look);
+  const greet = { 1: "Merry Christmas", 2: "Merry Christmas", 3: "Season’s greetings" }[look];
+  hero.querySelector("h1").insertAdjacentHTML("beforebegin", '<div class="xgreet">' + greet + '</div>');
+  hero.querySelector("p").textContent = { 1: "Book your festive glow-up", 2: "Book your Christmas glow", 3: "Book your festive glow-up" }[look];
+  const add = html => hero.insertAdjacentHTML("afterbegin", html);
+  if (look === 1) {
+    add('<svg class="xhat" viewBox="0 0 58 46" aria-hidden="true"><path d="M6 38 C10 18 22 4 40 6 C50 7 54 16 52 24 C46 16 38 15 34 20 C30 26 30 34 31 38 Z" fill="#d81e3c"/><path d="M14 31 C22 26 32 28 34 34" fill="none" stroke="#a5122b" stroke-width="2" opacity=".5"/><rect x="2" y="34" width="36" height="10" rx="5" fill="#fff"/><circle cx="52" cy="26" r="5.5" fill="#fff"/></svg>');
+    let st = "";
+    for (let i = 0; i < 26; i++) { const z = xrnd(1.5, 3.2).toFixed(1); st += '<span class="xstar" style="left:' + xrnd(2, 98).toFixed(1) + '%;top:' + xrnd(14, 92).toFixed(1) + '%;width:' + z + 'px;height:' + z + 'px;animation-delay:-' + xrnd(0, 3.2).toFixed(2) + 's;animation-duration:' + xrnd(2.4, 4.4).toFixed(2) + 's"></span>'; }
+    const spark = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z"/></svg>';
+    [[12, 30, 18], [84, 26, 14], [22, 70, 12], [78, 64, 18], [92, 84, 10], [6, 86, 11]].forEach(([x, y, z], i) => {
+      st += '<span class="xspark" style="left:' + x + '%;top:' + y + '%;width:' + z + 'px;height:' + z + 'px;animation-delay:-' + (i * 0.45).toFixed(2) + 's">' + spark + '</span>';
+    });
+    add(st);
+    const N = 13, cols = ["#ff4d6d", "#ffd166", "#5be3a8", "#ff9bd2", "#8fd3ff"];
+    let wire = "M0 6", bulbs = "";
+    for (let i = 0; i < N; i++) wire += " Q " + ((i + 0.5) / N * 1000).toFixed(1) + " 34 " + ((i + 1) / N * 1000).toFixed(1) + " 6";
+    for (let i = 0; i < N; i++) bulbs += '<span class="xbulb" style="left:' + ((i + 0.5) / N * 100).toFixed(2) + '%;top:20px;color:' + cols[i % 5] + ';background:' + cols[i % 5] + ';animation-delay:-' + (i * 0.37 % 2.4).toFixed(2) + 's"></span>';
+    add('<div class="xlights" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="' + wire + '" fill="none" stroke="#2c1b12" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' + bulbs + '</div>');
+  } else if (look === 2) {
+    add('<span class="xribbon v" aria-hidden="true"></span><span class="xribbon h" aria-hidden="true"></span>' +
+      '<svg class="xbow" viewBox="0 0 68 52" aria-hidden="true"><defs><linearGradient id="xbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a72"/><stop offset="1" stop-color="#b30e2a"/></linearGradient></defs>' +
+      '<path d="M30 30 L16 50 L24 49 L28 54 L34 32 Z" fill="#a50d27"/><path d="M38 30 L52 50 L44 49 L40 54 L34 32 Z" fill="#a50d27"/>' +
+      '<path d="M34 28 C22 8 2 6 4 20 C6 32 24 32 34 28 Z" fill="url(#xbg)"/><path d="M34 28 C46 8 66 6 64 20 C62 32 44 32 34 28 Z" fill="url(#xbg)"/>' +
+      '<path d="M30 22 C22 16 12 15 10 19" fill="none" stroke="#ff9aaa" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M38 22 C46 16 56 15 58 19" fill="none" stroke="#ff9aaa" stroke-width="2" stroke-linecap="round" opacity=".7"/>' +
+      '<ellipse cx="34" cy="28" rx="7" ry="6" fill="#c8102e"/><ellipse cx="32" cy="26" rx="3" ry="2" fill="#ff8a9b" opacity=".7"/></svg>' +
+      '<div class="xtag" aria-hidden="true"><svg viewBox="0 0 78 104"><path d="M66 0 C66 14 60 18 52 22" fill="none" stroke="#c9965a" stroke-width="1.5"/>' +
+      '<path d="M18 22 H70 a6 6 0 0 1 6 6 V96 a6 6 0 0 1 -6 6 H8 a6 6 0 0 1 -6 -6 V38 Z" fill="#fffdf6" stroke="#d4a24c" stroke-width="1.5"/><circle cx="52" cy="34" r="4" fill="none" stroke="#d4a24c" stroke-width="1.5"/>' +
+      '<text x="39" y="62" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="12" fill="#7a4a10">To: You</text>' +
+      '<text x="39" y="80" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="11" fill="#c8102e">from BTK ♥</text></svg></div>');
+  } else {
+    add('<span class="xmoon" aria-hidden="true"></span>' +
+      '<svg class="xcap" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H400 V8 C380 8 376 18 366 18 C356 18 354 9 340 9 C322 9 320 14 300 13 C284 12 282 20 270 20 C258 20 258 9 240 9 C220 9 214 15 196 14 C178 13 176 8 160 8 C146 8 146 19 134 19 C122 19 120 10 104 10 C86 10 82 15 64 14 C48 13 46 21 34 21 C22 21 20 9 0 9 Z" fill="#fff"/></svg>' +
+      '<svg class="xland" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M0 70 C60 40 120 52 180 66 C240 80 300 40 400 58 V120 H0 Z" fill="#e7e3f4"/>' +
+      '<path d="M0 92 C70 70 150 78 220 90 C290 102 340 80 400 86 V120 H0 Z" fill="#ffffff"/>' +
+      '<g fill="#22305a"><path d="M40 92 L54 50 L68 92 Z"/><path d="M62 94 L72 64 L82 94 Z"/><path d="M318 88 L334 42 L350 88 Z"/><path d="M344 90 L355 60 L366 90 Z"/><path d="M290 92 L298 70 L306 92 Z"/></g>' +
+      '<g fill="#fff"><path d="M49 66 L54 50 L59 66 C56 63 52 63 49 66 Z"/><path d="M329 58 L334 42 L339 58 C336 55 332 55 329 58 Z"/><path d="M69 74 L72 64 L75 74 Z"/><path d="M352 70 L355 60 L358 70 Z"/></g>' +
+      '<path class="xtwinkle" d="M334 32 L335.6 37.4 L341 39 L335.6 40.6 L334 46 L332.4 40.6 L327 39 L332.4 37.4 Z" fill="#ffd970"/>' +
+      '<g transform="translate(176 66)"><path d="M0 14 L16 2 L32 14 V32 H0 Z" fill="#7a3b4c"/><path d="M-3 15 L16 0 L35 15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' +
+      '<rect class="xwin" x="6" y="18" width="8" height="8" fill="#ffcf6b"/><rect class="xwin" x="19" y="18" width="7" height="14" fill="#ffb84d"/><rect x="22" y="2" width="4" height="8" fill="#5a2a36"/></g>' +
+      '<path d="M0 104 C80 94 160 100 240 106 C310 111 360 100 400 102 V120 H0 Z" fill="#fff"/></svg>');
+  }
+  if (!REDUCED) xmasFall(look === 2 ? "confetti" : look === 3 ? "crystal" : "snow");
+}
+// Falling layer over the whole customer page: snow, Christmas confetti or snowflake crystals. Sleeps while hidden or on the staff side.
+function xmasFall(kind) {
+  const cv = document.createElement("canvas"); cv.id = "xsnow"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+  const ctx = cv.getContext("2d");
+  const sprite = (n, draw) => { const c = document.createElement("canvas"); c.width = c.height = n; draw(c.getContext("2d"), n); return c; };
+  const sprites = [];
+  if (kind === "snow") sprites.push(sprite(32, (g, n) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.3, "rgba(252,232,242,1)"); gr.addColorStop(.6, "rgba(232,160,200,.55)"); gr.addColorStop(1, "rgba(232,160,200,0)"); g.fillStyle = gr; g.fillRect(0, 0, n, n); }));
+  if (kind === "crystal") sprites.push(sprite(48, (g, n) => { g.translate(24, 24); g.lineCap = "round";
+    for (const [w, c] of [[4.5, "rgba(150,140,210,.45)"], [2, "#fff"]]) { g.strokeStyle = c; g.lineWidth = w;
+      for (let k = 0; k < 6; k++) { g.save(); g.rotate(k * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -19); g.moveTo(0, -11); g.lineTo(-5, -16); g.moveTo(0, -11); g.lineTo(5, -16); g.moveTo(0, -5); g.lineTo(-3.5, -8.5); g.moveTo(0, -5); g.lineTo(3.5, -8.5); g.stroke(); g.restore(); } } }));
+  if (kind === "confetti") ["#c8102e", "#d4a24c", "#1f8a5b", "#f05da3", "#e8b84a"].forEach((col, i) => sprites.push(sprite(24, (g, n) => {
+    g.translate(12, 12); g.fillStyle = col;
+    if (i % 2) { g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 4.5 : 11, a = k * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); }
+    else g.fillRect(-4, -9, 8, 18); })));
+  let W = 0, H = 0, items = [], last = 0, on = false;
+  const make = top => ({ x: Math.random() * W, y: top ? -20 : Math.random() * H, r: kind === "crystal" ? xrnd(5, 11) : kind === "confetti" ? xrnd(3.5, 6) : xrnd(1.4, 4),
+    v: kind === "confetti" ? xrnd(30, 60) : xrnd(18, 46), ph: Math.random() * 6.28, sw: xrnd(8, 24), rot: Math.random() * 6.28, vr: xrnd(-1.6, 1.6), spr: sprites[Math.floor(Math.random() * sprites.length)] });
+  function size() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(kind === "snow" ? 90 : 46, Math.round(W * H / (kind === "snow" ? 12000 : 20000)));
+    while (items.length < n) items.push(make(false)); items.length = n;
+  }
+  size(); addEventListener("resize", size);
+  function frame(t) {
+    if ($("book").hidden || document.hidden) { if (on) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); on = false; size(); } last = 0; setTimeout(() => requestAnimationFrame(frame), 700); return; }
+    on = true;
+    const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
+    const dpr = cv.width / W;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    for (const f of items) {
+      f.y += f.v * dt; f.ph += dt * .9; f.rot += f.vr * dt;
+      if (f.y > H + 20) Object.assign(f, make(true));
+      const x = f.x + Math.sin(f.ph) * f.sw, d = kind === "snow" ? f.r * 4 : f.r * 2.2;
+      ctx.globalAlpha = kind === "snow" ? .55 + f.r / 8 : kind === "crystal" ? .9 : .85;
+      if (kind === "snow") ctx.drawImage(f.spr, x - d / 2, f.y - d / 2, d, d);
+      else { ctx.setTransform(dpr, 0, 0, dpr, x * dpr, f.y * dpr); ctx.rotate(f.rot); if (kind === "confetti") ctx.scale(1, Math.cos(f.ph * 2.2)); ctx.drawImage(f.spr, -d / 2, -d / 2, d, d); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+xmasInit();
+
 
 /* ================= login ================= */
 let loginUser = null, pinVal = "";
