@@ -31,7 +31,7 @@ Rules: every entry is permanent (triggers block update/delete). Mistakes → Und
 
 ## Files
 - `index.html` – the whole app (CSS + JS inline). Design: Bubblegum Pink (#f05da3) with the logo's rose gold, light only with page background #FAF4F6 (no dark mode, at the owner's request), Apple-style (sheets with drag-to-close, translucent tab bar, reduced-motion support).
-- `setup.sql` – full database setup. **Safe to run again** (keeps data); run the newest version in Supabase SQL Editor after any DB change. Last line creates the first admin only once.
+- `setup.sql` – full database setup. **Safe to run again** (keeps data); run the newest version in Supabase SQL Editor after any DB change. The last line (commented out, no PIN in the repo) creates the first admin on a brand-new database only.
 - `config.js` – Supabase URL + publishable key (public by design; never put a secret/service_role key here).
 - `sw.js` – offline shell. **Bump `VERSION` whenever index.html changes.**
 - `manifest.webmanifest` (staff app, start `./#staff`), `manifest-book.webmanifest` (booking page), icons (`btk-*.png`, made from the owner's logo; use a new file name when they change, because phones cache icons).

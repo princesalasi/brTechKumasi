@@ -1058,7 +1058,8 @@ revoke all on all tables in schema browtech from public;
 revoke all on all functions in schema browtech from public;
 
 -- =====================================================================
--- FIRST ADMIN – change the name and the 6-digit PIN before the first run.
--- (On later runs this line does nothing.)
-select browtech.create_first_admin('Prince', '123456');
+-- FIRST ADMIN – only for a brand-new, empty database.
+-- Remove the two dashes at the start of the next line and put in your own name and 6-digit PIN.
+-- Never save a real PIN in this file. (On a database that already has people, the line does nothing.)
+-- select browtech.create_first_admin('YOUR NAME', 'YOUR 6-DIGIT PIN');
 -- =====================================================================
