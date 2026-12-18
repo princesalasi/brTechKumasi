@@ -1044,13 +1044,16 @@ declare f record;
 begin
   for f in
     select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-     where n.nspname = 'public' and p.proname in ('public_info','public_slots','public_request','login','login_name','logout','get_state','staff_slots',
+     where n.nspname = 'public' and p.proname in ('public_info','public_slots','public_request','login_name','logout','get_state','staff_slots',
        'add_sale','add_sales','book_appointment','change_appointment','undo_entry','change_pin','add_user','reset_pin','set_user_active','set_admin','save_service','delete_service','delete_category','add_category','public_gallery','public_photo','add_gallery_photo','delete_gallery_photo','reorder_gallery','reorder_services','save_settings')
   loop
     execute format('revoke all on function %s from public', f.sig);
     execute format('grant execute on function %s to anon, authenticated', f.sig);
   end loop;
 end $$;
+-- login(user number, PIN) is only called by login_name inside the database. Keep it closed to the
+-- website, so nobody can try user numbers 1, 2, 3 ... to find accounts or lock staff out.
+revoke execute on function public.login(int, text) from public, anon, authenticated;
 revoke all on all tables in schema browtech from public;
 revoke all on all functions in schema browtech from public;
 
