@@ -140,6 +140,7 @@ create table if not exists browtech.undos (
 );
 -- The reason is optional (null = none given)
 alter table browtech.undos alter column reason drop not null;
+alter table browtech.undos alter column user_id drop not null;  -- null = done automatically (customer re-booked online)
 alter table browtech.undos drop constraint if exists undos_reason_check;
 alter table browtech.undos add constraint undos_reason_check check (reason is null or length(btrim(reason)) between 1 and 300);
 
@@ -325,6 +326,12 @@ begin
   service_name := left(service_name, 300);
 end $$;
 
+create or replace function browtech.appt_service_ids(a browtech.appointments) returns int[]
+language sql immutable as $$
+  select coalesce(array_agg(x order by x), '{}') from (
+    select (e->>'id')::int x from jsonb_array_elements(coalesce(a.services, jsonb_build_array(jsonb_build_object('id', a.service_id)))) e) q;
+$$;
+
 create or replace function browtech.lock_all() returns void language sql as $$
   select pg_advisory_xact_lock(515151);
 $$;
@@ -377,7 +384,8 @@ $$;
 
 -- Free start times on a day for a service of p_duration minutes, using opening hours and
 -- "customers at the same time". p_notice: leave out times sooner than the minimum notice.
-create or replace function browtech.free_slots(p_date date, p_duration int, p_notice boolean)
+drop function if exists browtech.free_slots(date, int, boolean);
+create or replace function browtech.free_slots(p_date date, p_duration int, p_notice boolean, p_exclude bigint default null)
 returns setof time
 language plpgsql stable as $$
 declare cfg browtech.config; h jsonb; o int; cl int; t int; busy int; earliest int := -1; st int[]; en int[]; i int; p int; n int;
@@ -395,7 +403,7 @@ begin
     earliest := (extract(hour from browtech.now_local()) * 60 + extract(minute from browtech.now_local()))::int
                 + cfg.min_notice_hours * 60 - 24 * 60;
   end if;
-  select coalesce(array_agg(start_m), '{}'), coalesce(array_agg(end_m), '{}') into st, en from browtech.day_load(p_date, null);
+  select coalesce(array_agg(start_m), '{}'), coalesce(array_agg(end_m), '{}') into st, en from browtech.day_load(p_date, p_exclude);
   t := o;
   while t + p_duration <= cl loop
     if t >= earliest then
@@ -482,7 +490,8 @@ end $$;
 drop function if exists public.public_request(int, date, text, text, text, text, text);
 create or replace function public.public_request(p_service_ids int[], p_date date, p_time text, p_name text, p_phone text, p_note text, p_website text default null) returns json
 language plpgsql security definer set search_path = browtech, public as $$
-declare sv record; cfg browtech.config; t time; digits text; new_id bigint;
+declare sv record; cfg browtech.config; t time; digits text; new_id bigint; dup_id bigint;
+        ids int[]; old record; old_id bigint; kind text; old_note text;
 begin
   -- a hidden form field only robots fill in: pretend it worked, save nothing
   if coalesce(btrim(p_website), '') <> '' then return json_build_object('ok', true, 'ref', 'B0'); end if;
@@ -496,20 +505,55 @@ begin
   t := p_time::time;
   if p_date is null or p_date not in (select browtech.bookable_days()) then raise exception 'Please choose another day'; end if;
   perform browtech.lock_all();
-  -- limits against mistakes and abuse
-  if (select count(*) from browtech.appointments a cross join lateral browtech.appt_now(a.id) n
+  -- All of this happens only while the request waits for confirmation; confirmed bookings are never touched.
+  -- Same phone, same day and time, same services: nothing new is saved, the customer gets the number they already have.
+  ids := (select coalesce(array_agg((e->>'id')::int order by (e->>'id')::int), '{}') from jsonb_array_elements(sv.services) e);
+  select a.id into dup_id
+    from browtech.appointments a cross join lateral browtech.appt_now(a.id) n
+   where right(browtech.phone_digits(a.phone), 9) = right(digits, 9)  -- 024… and +233 24… are the same number
+     and n.appt_date = p_date and n.appt_time = t and n.status = 'requested'
+     and browtech.appt_service_ids(a) = ids
+   order by a.id limit 1;
+  if dup_id is not null then return json_build_object('ok', true, 'ref', 'B' || dup_id, 'duplicate', true); end if;
+  -- The same customer's waiting request is replaced by this one:
+  --   same services at another time  → the new time replaces the old one ("moved")
+  --   other services at the same time → one booking with all the services ("merged")
+  -- The old booking is marked undone (by no staff member) with the reason, so it stays in History.
+  for old in select a.*, n.appt_date as d, n.appt_time as tm, browtech.appt_service_ids(a) as sids
+               from browtech.appointments a cross join lateral browtech.appt_now(a.id) n
+              where right(browtech.phone_digits(a.phone), 9) = right(digits, 9)
+                and n.status = 'requested' and n.appt_date >= browtech.today()
+                and not exists (select 1 from jsonb_array_elements(coalesce(a.services, '[]')) e where e->>'id' is null)
+              order by a.id desc loop
+    if old.sids = ids then kind := 'moved';
+    elsif old.d = p_date and old.tm = t then kind := 'merged';
+    else continue; end if;
+    old_id := old.id; old_note := old.note;
+    if kind = 'merged' then
+      select * into sv from browtech.pick_services(array(select distinct x from unnest(old.sids || ids) x), null, null, false);
+    end if;
+    exit;
+  end loop;
+  -- limits against mistakes and abuse (a replacement adds no new booking)
+  if old_id is null and (select count(*) from browtech.appointments a cross join lateral browtech.appt_now(a.id) n
        where a.source = 'online' and browtech.phone_digits(a.phone) = digits and n.status = 'requested' and n.appt_date >= browtech.today()) >= 3 then
     raise exception 'You already have 3 requests waiting. We will contact you soon.';
   end if;
   if (select count(*) from browtech.appointments where source = 'online' and logged_at > now() - interval '1 hour') >= 40 then
     raise exception 'Too many requests right now. Please try again later or call us.';
   end if;
-  if not exists (select 1 from browtech.free_slots(p_date, sv.duration_min, true) f where f = t) then
+  if not exists (select 1 from browtech.free_slots(p_date, sv.duration_min, true, old_id) f where f = t) then
     raise exception 'Sorry, % is no longer free. Please choose another time.', p_time;
   end if;
   insert into browtech.appointments(user_id, source, appt_date, appt_time, service_id, category, service_name, staff_id, customer, phone, note, duration_min, services)
-  values (null, 'online', p_date, t, sv.service_id, sv.category, sv.service_name, null, left(btrim(p_name), 80), left(btrim(p_phone), 30), nullif(left(btrim(p_note), 300), ''), sv.duration_min, sv.services)
+  values (null, 'online', p_date, t, sv.service_id, sv.category, sv.service_name, null, left(btrim(p_name), 80), left(btrim(p_phone), 30),
+          coalesce(nullif(left(btrim(p_note), 300), ''), old_note), sv.duration_min, sv.services)
   returning id into new_id;
+  if old_id is not null then
+    insert into browtech.undos(user_id, target, target_id, reason)
+    values (null, 'appointment', old_id, 'Replaced by B' || new_id || case when kind = 'moved' then ' (customer chose a new time online)' else ' (customer added services online)' end);
+    return json_build_object('ok', true, 'ref', 'B' || new_id, 'replaced', 'B' || old_id, 'kind', kind, 'services', sv.services);
+  end if;
   return json_build_object('ok', true, 'ref', 'B' || new_id);
 end $$;
 

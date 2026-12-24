@@ -948,7 +948,7 @@ const MOVE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>';
 const X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const catIco = (cat, html) => h("div", { class: "ico c-" + (CATS[cat] ? cat : "other"), style: "background:var(--c-" + (CATS[cat] ? cat : "other") + ")", "aria-hidden": "true", html: html || null }, html ? null : (CATS[cat] || "?").slice(0, 2));
-function undoneLine(u, D) { return u ? h("div", { class: "sub why" }, "Undone" + (u.reason ? ": " + u.reason : "") + " – " + (D.userName[u.user_id] || "?") + ", " + stamp(u.logged_at)) : null; }
+function undoneLine(u, D) { return u ? h("div", { class: "sub why" }, "Undone" + (u.reason ? ": " + u.reason : "") + " – " + (u.user_id ? D.userName[u.user_id] || "?" : "automatic") + ", " + stamp(u.logged_at)) : null; }
 
 function saleEl(s, D, opts) {
   opts = opts || {};
@@ -1764,7 +1764,7 @@ function exportCSV() {
   const lines = [head.map(cell).join(sep)];
   list.forEach(it => {
     const u = it.undone, r = it.r;
-    const undoCols = [u ? "Undone" : "OK", u ? u.reason || "" : "", u ? D.userName[u.user_id] || "" : "", u ? stampCSV(u.logged_at) : ""];
+    const undoCols = [u ? "Undone" : "OK", u ? u.reason || "" : "", u ? (u.user_id ? D.userName[u.user_id] || "" : "automatic") : "", u ? stampCSV(u.logged_at) : ""];
     if (it.type === "sale") lines.push(["S" + r.id, "Service done", stampCSV(r.logged_at), r.entry_date, "", "", CATS[r.category] || r.category, r.service_name, r.customer, r.phone, amt(r.amount), amt(r.list_price), PAY[r.payment], D.userName[r.staff_id], D.userName[r.user_id], r.appointment_id ? "From booking B" + r.appointment_id : "", r.note, ...undoCols].map(cell).join(sep));
     else if (it.type === "appointment") lines.push(["B" + r.id, r.source === "online" ? "Online request" : "Booking", stampCSV(r.logged_at), isoInTZ(r.logged_at), r.appt_date, hm(r.appt_time), CATS[r.category] || r.category, r.service_name, r.customer, r.phone, "", "", "", staffName(D, r.staff_id), r.source === "online" ? "Customer (online)" : D.userName[r.user_id], "Now: " + STATUS[D.appt[r.id].status], r.note, ...undoCols].map(cell).join(sep));
     else { const a = db.appts.find(x => x.id === r.appointment_id) || {};
@@ -2577,7 +2577,7 @@ async function sendBooking() {
   try {
     const r = await rpc("public_request", { p_service_ids: bk.svcs.map(x => x.id), p_date: bk.day, p_time: bk.time, p_name: $("bkName").value, p_phone: $("bkPhone").value, p_note: $("bkNote").value, p_website: $("bkWebsite").value });
     haptic();
-    bk.sent = { ref: r.ref, svcs: bk.svcs.slice(), day: bk.day, time: bk.time, name: $("bkName").value.trim(), phone: $("bkPhone").value.trim() };
+    bk.sent = { ref: r.ref, svcs: Array.isArray(r.services) ? r.services : bk.svcs.slice(), day: bk.day, time: bk.time, name: $("bkName").value.trim(), phone: $("bkPhone").value.trim() };
     showBookDone();
   } catch (e) {
     $("bkErr").textContent = e.message; $("bkErr").hidden = false;
