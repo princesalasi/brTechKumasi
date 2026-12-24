@@ -557,6 +557,70 @@ begin
   return json_build_object('ok', true, 'ref', 'B' || new_id);
 end $$;
 
+-- One-time tidy-up of requests that were already waiting before the repeat/replace/merge rules existed.
+-- Applies the same rules as public_request, oldest request first, per customer (last 9 phone digits):
+--   same day, time and services as an earlier waiting request → the later one is undone ("Duplicate of B…")
+--   same services at another time → the earlier one is undone ("Replaced by B…")
+--   other services at the same time → a new request with all the services; both are undone ("Merged into B…")
+-- Confirmed bookings and past days are never touched. Undo marks have no staff member (shown as "automatic").
+-- select * from browtech.tidy_requests(false);  -- preview: lists what would happen, then rolls everything back
+-- select * from browtech.tidy_requests(true);   -- apply
+create or replace function browtech.tidy_requests(p_apply boolean) returns setof text
+language plpgsql as $
+declare r record; o record; v_max bigint; dup bigint; sv record; new_id bigint; report text[] := '{}'; done boolean;
+begin
+  perform browtech.lock_all();
+  select coalesce(max(id), 0) into v_max from browtech.appointments;
+  for r in select a.*, right(browtech.phone_digits(a.phone), 9) ph, browtech.appt_service_ids(a) rsids
+             from browtech.appointments a cross join lateral browtech.appt_now(a.id) n
+            where n.status = 'requested' and n.appt_date >= browtech.today() and length(browtech.phone_digits(a.phone)) >= 9
+            order by a.id loop
+    -- may have been undone or merged by an earlier step
+    if (select n.status from browtech.appt_now(r.id) n) <> 'requested' then continue; end if;
+    select a.id into dup
+      from browtech.appointments a cross join lateral browtech.appt_now(a.id) n
+     where right(browtech.phone_digits(a.phone), 9) = r.ph and (a.id < r.id or a.id > v_max)
+       and n.status = 'requested' and n.appt_date = (select appt_date from browtech.appt_now(r.id))
+       and n.appt_time = (select appt_time from browtech.appt_now(r.id))
+       and browtech.appt_service_ids(a) = r.rsids
+     order by a.id limit 1;
+    if dup is not null then
+      insert into browtech.undos(user_id, target, target_id, reason) values (null, 'appointment', r.id, 'Duplicate of B' || dup || ' (customer booked twice)');
+      report := report || ('B' || r.id || ' ' || r.customer || ': duplicate of B' || dup || ' → B' || r.id || ' removed');
+      continue;
+    end if;
+    done := false;
+    for o in select a.*, n.appt_date d, n.appt_time tm, browtech.appt_service_ids(a) sids
+               from browtech.appointments a cross join lateral browtech.appt_now(a.id) n
+              where right(browtech.phone_digits(a.phone), 9) = r.ph and (a.id < r.id or a.id > v_max)
+                and n.status = 'requested' and n.appt_date >= browtech.today()
+                and not exists (select 1 from jsonb_array_elements(coalesce(a.services, '[]')) e where e->>'id' is null)
+              order by a.id desc loop
+      exit when done;
+      if o.sids = r.rsids then
+        insert into browtech.undos(user_id, target, target_id, reason) values (null, 'appointment', o.id, 'Replaced by B' || r.id || ' (customer chose a new time online)');
+        report := report || ('B' || o.id || ' ' || o.customer || ': replaced by B' || r.id || ' (new time ' || to_char(r.appt_date, 'DD Mon') || ' ' || to_char(r.appt_time, 'HH24:MI') || ')');
+        done := true;
+      elsif o.d = r.appt_date and o.tm = r.appt_time then
+        select * into sv from browtech.pick_services(array(select distinct x from unnest(o.sids || r.rsids) x), null, null, false);
+        insert into browtech.appointments(user_id, source, appt_date, appt_time, service_id, category, service_name, staff_id, customer, phone, note, duration_min, services)
+        values (null, 'online', r.appt_date, r.appt_time, sv.service_id, sv.category, sv.service_name, null, r.customer, r.phone, coalesce(r.note, o.note), sv.duration_min, sv.services)
+        returning id into new_id;
+        insert into browtech.undos(user_id, target, target_id, reason) values
+          (null, 'appointment', o.id, 'Merged into B' || new_id || ' (customer added services online)'),
+          (null, 'appointment', r.id, 'Merged into B' || new_id || ' (customer added services online)');
+        report := report || ('B' || o.id || ' + B' || r.id || ' ' || r.customer || ': merged into B' || new_id || ' (' || sv.service_name || ')');
+        done := true;
+      end if;
+    end loop;
+  end loop;
+  if cardinality(report) = 0 then report := array['Nothing to tidy.']; end if;
+  if not p_apply then
+    raise exception E'PREVIEW ONLY – nothing was changed:\n%', array_to_string(report, E'\n');
+  end if;
+  return query select unnest(report);
+end $;
+
 -- =====================================================================
 -- Staff functions (need a login)
 -- =====================================================================
