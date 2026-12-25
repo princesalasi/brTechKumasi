@@ -46,3 +46,7 @@ Local Postgres 16 with `setup.sql`, a tiny Node server that serves the files and
 - Owner must run the latest `setup.sql` in Supabase (multi-service + tattoo inspo version).
 - In the app as admin: set WhatsApp number, opening hours, prices and durations; add staff.
 - Run the "Keep database awake" workflow once by hand (Actions tab).
+
+## Search data (Google)
+
+The page head carries a meta description, canonical link, share preview tags and a schema.org `BeautySalon` block (`#ldSalon`). `seoUpdate()` rebuilds that block from `public_info` on every load, so hours, phone and prices follow the settings. The static copy in the head is only a fallback; refresh it when the services change a lot. `robots.txt` and `sitemap.xml` sit beside `index.html`. Address, map link (the Google Business Profile share link) and TikTok are written into `seoData()`.
